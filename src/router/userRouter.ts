@@ -21,7 +21,7 @@ router.post("", async (req: express.Request, res: express.Response): Promise<any
   const user = new User({ ...req.body, isAdmin: false }); //so that only i can decide admins
 
   try {
-    const token: string = await user.generateAuthToken();
+    const {token}: string = await user.generateAuthToken();
     await user.save();
 
     res.status(StatusCodes.CREATED).send({ user, token, });

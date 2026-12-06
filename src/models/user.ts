@@ -81,12 +81,18 @@ export const userSchema = new mongoose.Schema<IUser, UserModelType, UserMethods>
 
 userSchema.methods.generateAuthToken = async function () {
   const user = this; //type this?
-  const token: string = jwt.sign({ _id: user._id.toString() }, process.env.JWT_STRING);
+  const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 1));
+  const token: string = jwt.sign(
+    {
+      _id: user._id.toString(),
+      expirationDate: expirationDate.toISOString()
+    },
+    process.env.JWT_STRING
+  );
 
   user.tokens = user.tokens.concat({ token });
   await user.save();
-
-  return token;
+  return {token, expirationDate};
 };
 
 userSchema.statics.findByCredentials = async (email: string, password: string) => {
