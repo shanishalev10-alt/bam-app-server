@@ -4,7 +4,7 @@ import type { IRequest } from "../types/models.ts";
 const requestSchema = new mongoose.Schema<IRequest>({
   type: {
     type: String,
-    enum: ["redact info", "entrence", "encode hoger", "sign on secret"],
+    enum: ["השחרה", "אישור כניסה", "קידוד חוגר", "חתימת טופס שוס"],
     trim: true,
     required: true
   },
@@ -23,8 +23,8 @@ const requestSchema = new mongoose.Schema<IRequest>({
   },
   status: {
     type: String,
-    enum: ["open", "closed"],
-    required: true
+    enum: ["פתוח", "סגור"],
+    default: "פתוח"
   },
   approved: {
     type: Boolean
@@ -35,6 +35,6 @@ const requestSchema = new mongoose.Schema<IRequest>({
   }
 });
 
-const Request = mongoose.model("Request", requestSchema)
+const Request = mongoose.model("Request", requestSchema);
 
-export default Request
+export default Request;

@@ -45,6 +45,7 @@ export const userSchema = new mongoose.Schema<IUser, UserModelType, UserMethods>
       }
     }
   ],
+  resetToken: { type: String },
   isAdmin: {
     type: Boolean,
     default: false
@@ -81,8 +82,8 @@ export const userSchema = new mongoose.Schema<IUser, UserModelType, UserMethods>
 
 userSchema.methods.generateAuthToken = async function () {
   const user = this; //type this?
-  const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 1));
-  const token: string = jwt.sign(
+  const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
+  const token: { token: string; _id: string } = jwt.sign(
     {
       _id: user._id.toString(),
       expirationDate: expirationDate.toISOString()
@@ -90,10 +91,24 @@ userSchema.methods.generateAuthToken = async function () {
     process.env.JWT_STRING
   );
 
+  if (user.tokens.length >= 5) {
+    user.tokens = user.tokens.slice(-4);
+  }
+
   user.tokens = user.tokens.concat({ token });
   await user.save();
-  return {token, expirationDate};
+  return { token, expirationDate };
 };
+
+//this works, just remember to comment it in in the end!
+// userSchema.methods.toJSON = function () {
+//   const user = this;
+//   const userObject = user.toObject();
+//   delete userObject.password;
+//   delete userObject.tokens;
+
+//   return userObject;
+// };
 
 userSchema.statics.findByCredentials = async (email: string, password: string) => {
   const user = await User.findOne({ email }); //how do i type this?

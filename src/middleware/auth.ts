@@ -7,7 +7,7 @@ const auth = async (req: express.Request, res: express.Response, next: express.N
   try {
     const token: string = req.header("Authorization").replace("Bearer ", "");
     const decoded: { _id: string; expirationDate: Date } = jwt.verify(token, process.env.JWT_STRING); //type this//get the date of expiry
-    const user = await User.findOne({ _id: decoded._id, "tokens.token": token }); //type this
+    const user = await User.findOne({ _id: decoded._id, "tokens.token": token }); //type this?
 
     const now = new Date();
 

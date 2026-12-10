@@ -5,9 +5,10 @@ export interface IUser {
   email: string;
   password: string;
   personalNumber: number;
-  tokens: string[];
+  tokens: { token: string; _id: string }[];
+  resetToken?:{ token: string; _id: string }
   isAdmin?: boolean;
-};
+}
 
 export interface UserModelType extends Model<IUser> {
   findByCredentials(email: string, password: string): Promise<any>;
@@ -22,7 +23,7 @@ export type IRequest = {
   owner: Schema.Types.ObjectId;
   details: string;
   date: Date;
-  status: "open" | "closed";
+  status: "פתוח" | "סגור";
   approved?: boolean;
   refusalReason?: string;
 };

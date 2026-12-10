@@ -1,5 +1,7 @@
 import express, { Router } from "express";
 import { StatusCodes } from "http-status-codes";
+import sendMail from "../mail.ts";
+import jwt from "jsonwebtoken";
 import User from "../models/user.ts";
 import auth from "../middleware/auth.ts";
 import type { IUser } from "../types/models.ts";
@@ -19,12 +21,13 @@ router.get("", auth, async (req: express.Request, res: express.Response): Promis
 //post a new user
 router.post("", async (req: express.Request, res: express.Response): Promise<any> => {
   const user = new User({ ...req.body, isAdmin: false }); //so that only i can decide admins
-
+  console.log("in post");
+  console.log(req.body);
   try {
-    const {token}: string = await user.generateAuthToken();
+    const { token, expirationDate } = await user.generateAuthToken();
     await user.save();
 
-    res.status(StatusCodes.CREATED).send({ user, token, });
+    res.status(StatusCodes.CREATED).send({ user, token, expirationDate });
   } catch (error: any) {
     console.log(error);
     res.status(StatusCodes.BAD_REQUEST).send({ error: error.message });
@@ -33,11 +36,12 @@ router.post("", async (req: express.Request, res: express.Response): Promise<any
 
 //log in user
 router.post("/login", async (req: express.Request, res: express.Response): Promise<any> => {
+  //add token removal if 5 or more tokens
   try {
     const user = await User.findByCredentials(req.body.email, req.body.password); //type this
-    const token: string = await user.generateAuthToken();
+    const { token, expirationDate } = await user.generateAuthToken();
 
-    res.send({ user, token });
+    res.send({ user, token, expirationDate });
   } catch (error: any) {
     console.log(error);
     res.status(StatusCodes.BAD_REQUEST).send({ error: error.message });
@@ -55,14 +59,82 @@ router.post("/logout", auth, async (req: express.Request, res: express.Response)
   }
 });
 
-//log out all devices for user
-router.post("/logoutAll", auth, async (req: express.Request, res: express.Response): Promise<void> => {
+router.post(
+  "/resetPasswordLink/:email",
+  async (req: express.Request, res: express.Response): Promise<any> => {
+    try {
+      const [user] = await User.find({ email: req.params.email || "" });
+
+      if (!user) {
+        return res
+          .status(StatusCodes.UNAUTHORIZED)
+          .send({ error: "There is no user registrated on this email." });
+      }
+      console.log(user);
+      const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
+
+      const resetToken: { token: string; _id: string } = jwt.sign(
+        { _id: user._id.toString(), expirationDate: expirationDate.toISOString() },
+        process.env.JWT_STRING
+      );
+      user.resetToken = resetToken;
+      await user.save();
+
+      sendMail(`http://localhost:3000/resetPassword?resetToken=${resetToken}`);//add"resetToken=${resetToken}""
+      res.send({ resetToken, expirationDate });
+    } catch (error: any) {
+      res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
+    }
+  }
+);
+
+router.patch("/changePassword", async (req: express.Request, res: express.Response): Promise<any> => {
   try {
-    req.user.tokens = []; //type req better
-    await req.user.save();
-    res.send();
+    if (!req.query.resetToken) {
+      return res.status(StatusCodes.UNAUTHORIZED).send({ error: "Token not found" });
+    }
+
+    const [user] = await User.find({ resetToken: req.query.resetToken });
+
+    if (!user) {
+      return res.status(StatusCodes.UNAUTHORIZED).send({ error: "Token not found" });
+    }
+
+    user.password = req.body.newPassword;
+
+    console.log(user);
+    await user.save();
+    res.send("password has been successfully changed.");
   } catch (error: any) {
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
+    res.status(StatusCodes.UNAUTHORIZED).send({ error: error.message });
+  }
+});
+
+router.patch("/:userId", auth, async (req: express.Request, res: express.Response): Promise<any> => {
+  const updates = Object.keys(req.body || {});
+  const allowedUpdates = ["name", "email", "personalNumber"];
+  const isValid = updates.every((update) => allowedUpdates.includes(update));
+
+  if (!isValid) {
+    return res.status(StatusCodes.BAD_REQUEST).send({ error: "Invalid updates" });
+  }
+
+  try {
+    const user = await User.findById(req.params.userId); //type user
+
+    if (!user) {
+      return res.status(StatusCodes.NOT_FOUND).send({ error: "No user with this id" });
+    }
+    updates.forEach((update) => (user[update] = req.body[update]));
+
+    await user.save();
+    res.send(user);
+  } catch (error: any) {
+    if (error.name === "CastError") {
+      return res.status(StatusCodes.NOT_FOUND).send({ error: "Not a valid id!" });
+    }
+
+    res.status(StatusCodes.BAD_REQUEST).send({ error: error.message });
   }
 });
 
