@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import type { UserModelType, UserMethods, IUser } from "../types/models.ts";
+import type { UserModelType, IUser, UserMethods, IUserDoc, UserCombinedModel } from "../types/types.ts";
 
 const LOG_IN_ERROR = "Unable to log in";
 const PERSONAL_NUMBER_LENGTH = 7;
@@ -50,38 +50,49 @@ export const userSchema = new mongoose.Schema<IUser, UserModelType, UserMethods>
     type: Boolean,
     default: false
   }
-  // methods: {
-  //   async generateAuthToken() {
-  //     const user = this;
-  //     const token = jwt.sign({ _id: user._id.toString() }, process.env.JWT_STRING);
-
-  //     user.tokens = user.tokens.concat({ token });
-  //     await user.save();
-
-  //     return token;
-  //   }
-  // },
-  // statics: {
-  //   async findByCredentials(email: string, password: string) {
-  //     const user = await User.findOne({ email }); //how do i type this?
-
-  //     if (!user) {
-  //       throw new Error(LOG_IN_ERROR);
-  //     }
-
-  //     const isMatch: boolean = await bcrypt.compare(password, user.password);
-
-  //     if (!isMatch) {
-  //       throw new Error(LOG_IN_ERROR);
-  //     }
-
-  //     return user;
-  //   }
-  // }
 });
 
+// class MyClass {
+// async generateAuthToken() {
+//   const user = this;
+//   const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
+//   const token: { token: string; _id: string } = jwt.sign(
+//     {
+//       _id: user._id.toString(),
+//       expirationDate: expirationDate.toISOString()
+//     },
+//     process.env.JWT_STRING
+//   );
+
+//   if (user.tokens.length >= 5) {
+//     user.tokens = user.tokens.slice(-4);
+//   }
+
+//   user.tokens = user.tokens.concat({ token });
+//   await user.save();
+//   return { token, expirationDate };
+// };
+
+//   static async findByCredentials(email: string, password: string) {
+//   const user: IUserDoc | null = await User.findOne({ email });
+
+//   if (!user) {
+//     throw new Error(LOG_IN_ERROR);
+//   }
+
+//   const isMatch: boolean = await bcrypt.compare(password, user.password);
+
+//   if (!isMatch) {
+//     throw new Error(LOG_IN_ERROR);
+//   }
+
+//   return user;
+// };
+// }
+// userSchema.loadClass(MyClass)
+
 userSchema.methods.generateAuthToken = async function () {
-  const user = this; //type this?
+  const user = this;
   const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
   const token: { token: string; _id: string } = jwt.sign(
     {
@@ -111,7 +122,7 @@ userSchema.methods.generateAuthToken = async function () {
 // };
 
 userSchema.statics.findByCredentials = async (email: string, password: string) => {
-  const user = await User.findOne({ email }); //how do i type this?
+  const user: IUserDoc | null = await User.findOne({ email });
 
   if (!user) {
     throw new Error(LOG_IN_ERROR);
@@ -127,12 +138,12 @@ userSchema.statics.findByCredentials = async (email: string, password: string) =
 };
 
 userSchema.pre("save", async function () {
-  const user = this; //type this?
+  const user = this;
   if (user.isModified("password")) {
     user.password = await bcrypt.hash(user.password, parseInt(process.env.HASH_ROUNDS || "4")); //is this a good fix?
   }
 });
 
-const User = mongoose.model("User", userSchema);
+const User = mongoose.model<IUser, UserCombinedModel>("User", userSchema);
 
 export default User;

@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 
 const isAdmin = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
   try {
-    if (!req.user.isAdmin || req.user.isAdmin === "false") {
+    if (req.user!.isAdmin === undefined || req.user!.isAdmin === false) {
       throw new Error("Only admins have access");
     }
 

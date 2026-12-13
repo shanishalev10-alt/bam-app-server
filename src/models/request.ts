@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { IRequest } from "../types/models.ts";
+import type { IRequest } from "../types/types.ts";
 
 const requestSchema = new mongoose.Schema<IRequest>({
   type: {

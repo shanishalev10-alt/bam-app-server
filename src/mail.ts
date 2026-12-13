@@ -8,10 +8,10 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-const sendMail = (content) => {
+const sendMail = (content:string, toEmail:string) => {
   const mailOptions = {
     from: "jiweodcn@gmail.com",
-    to: "shanishalev10@gmail.com",
+    to: toEmail,
     subject: "Change password",
     text: content
   };
