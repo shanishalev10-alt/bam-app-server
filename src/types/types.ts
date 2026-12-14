@@ -1,47 +1,7 @@
-import { Model, Schema, Document, HydratedDocument } from "mongoose";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcrypt";
-import User from "../models/user.ts";
+import { Model, Schema, Document, type HydratedDocument } from "mongoose";
+import { UserClass } from "../models/user.ts";
+import type { JwtPayload } from "jsonwebtoken";
 
-const LOG_IN_ERROR = "Unable to log in";
-
-class UserClass {
-  async generateAuthToken(this:UserCombinedDocument) {
-    const user = this;
-    const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
-    const token: { token: string; _id: string } = jwt.sign(
-      {
-        _id: user._id.toString(),
-        expirationDate: expirationDate.toISOString()
-      },
-      process.env.JWT_STRING
-    );
-
-    if (user.tokens.length >= 5) {
-      user.tokens = user.tokens.slice(-4);
-    }
-
-    user.tokens = user.tokens.concat({ token });
-    await user.save();
-    return { token, expirationDate };
-  }
-
-  static async findByCredentials(email: string, password: string) {
-    const user: UserCombinedDocument | null = await User.findOne({ email });
-
-    if (!user) {
-      throw new Error(LOG_IN_ERROR);
-    }
-
-    const isMatch: boolean = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
-      throw new Error(LOG_IN_ERROR);
-    }
-
-    return user;
-  }
-}
 
 export interface IUser {
   // _id?:string;//should this be here?
@@ -50,7 +10,7 @@ export interface IUser {
   password: string;
   personalNumber: number;
   tokens: { token: string; _id: string }[];
-  resetToken?: { token: string; _id: string };
+  resetToken?: string;
   isAdmin?: boolean;
 }
 
@@ -59,6 +19,7 @@ export type UserCombinedModel = Model<IUser, {}, Pick<UserClass, "generateAuthTo
 
 export type UserCombinedDocument = HydratedDocument<IUser, Pick<UserClass, "generateAuthToken">, {}, {}>;
 
+export interface OptionalUserProperties extends Omit<UserCombinedDocument, "password" | "tokens"> {}
 
 export interface IUserDoc extends IUser, Document {}
 // export interface IUserModel extends Model<IUserDoc> {}
@@ -82,3 +43,10 @@ export type IRequest = {
 };
 
 export type RequestModelType = Model<IRequest>;
+
+
+export interface DecodedType extends JwtPayload {
+  token:string,
+  _id:string,
+  expirationDate: Date
+}
