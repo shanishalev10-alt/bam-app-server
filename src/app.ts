@@ -10,10 +10,6 @@ const port = process.env.PORT || 3000;
 app.use(corsMiddleware);
 app.use(express.json());
 
-app.get("/", (req: express.Request, res: express.Response) => {
-  res.send("Hello World!");
-});
-
 app.use("/users", userRouter);
 app.use("/requests", requestRouter);
 

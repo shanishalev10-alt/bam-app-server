@@ -9,8 +9,8 @@ const requestSchema = new mongoose.Schema<IRequest>({
     required: true
   },
   owner: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    type: Number,
+    length: 7,
     required: true
   },
   details: {
@@ -19,7 +19,7 @@ const requestSchema = new mongoose.Schema<IRequest>({
   },
   date: {
     type: Date,
-    default: new Date()
+    default: new Date().setHours(0, 0, 0, 0)
   },
   status: {
     type: String,

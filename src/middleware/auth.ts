@@ -29,6 +29,7 @@ const auth = async (req: express.Request, res: express.Response, next: express.N
     req.user = user;
     next();
   } catch (error: any) {
+    // if ()
     console.log(error);
     res.status(StatusCodes.UNAUTHORIZED).send({ error: error.message });
   }

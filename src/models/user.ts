@@ -17,7 +17,8 @@ export const userSchema = new mongoose.Schema({
       }
     },
     required: true,
-    trim: true
+    trim: true,
+    unique:true
   },
   password: {
     type: String,
@@ -56,6 +57,7 @@ export class UserClass {
   async generateAuthToken(this: UserCombinedDocument) {
     const user = this;
     const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
+    // const authToken = process.env.JWT_STRING || ""
     const token: { token: string; _id: string } = jwt.sign(
       {
         _id: user._id.toString(),
@@ -73,19 +75,18 @@ export class UserClass {
     return { token, expirationDate };
   }
 
-  //comment this in!
-  // toJSON(this: UserCombinedDocument) {
-  //   const user = this;
-  //   const userObject = user.toObject();
+  toJSON(this: UserCombinedDocument) {
+    const user = this;
+    const userObject = user.toObject();
 
-  //   return {
-  //     _id: userObject._id,
-  //     name: userObject.name,
-  //     email: userObject.email,
-  //     personalNumber: userObject.personalNumber,
-  //     isAdmin: userObject.isAdmin === true
-  //   };
-  // }
+    return {
+      _id: userObject._id,
+      name: userObject.name,
+      email: userObject.email,
+      personalNumber: userObject.personalNumber,
+      isAdmin: userObject.isAdmin === true
+    };
+  }
 
   static async findByCredentials(email: string, password: string) {
     const user: UserCombinedDocument | null = await User.findOne({ email });
@@ -106,56 +107,10 @@ export class UserClass {
 
 userSchema.loadClass(UserClass);
 
-// userSchema.methods.generateAuthToken = async function () {
-//   const user = this;
-//   const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
-//   const token: { token: string; _id: string } = jwt.sign(
-//     {
-//       _id: user._id.toString(),
-//       expirationDate: expirationDate.toISOString()
-//     },
-//     process.env.JWT_STRING
-//   );
-
-//   if (user.tokens.length >= 5) {
-//     user.tokens = user.tokens.slice(-4);
-//   }
-
-//   user.tokens = user.tokens.concat({ token });
-//   await user.save();
-//   return { token, expirationDate };
-// };
-
-//this works, just remember to comment it in in the end!
-// userSchema.methods.toJSON = function () {
-//   const user = this;
-//   const userObject = user.toObject();
-//   delete userObject.password;
-//   delete userObject.tokens;
-
-//   return userObject;
-// };
-
-// userSchema.statics.findByCredentials = async (email: string, password: string) => {
-//   const user: IUserDoc | null = await User.findOne({ email });
-
-//   if (!user) {
-//     throw new Error(LOG_IN_ERROR);
-//   }
-
-//   const isMatch: boolean = await bcrypt.compare(password, user.password);
-
-//   if (!isMatch) {
-//     throw new Error(LOG_IN_ERROR);
-//   }
-
-//   return user;
-// };
-
 userSchema.pre("save", async function () {
   const user = this;
   if (user.isModified("password")) {
-    user.password = await bcrypt.hash(user.password, parseInt(process.env.HASH_ROUNDS || "4")); //is this a good fix?
+    user.password = await bcrypt.hash(user.password, parseInt(process.env.HASH_ROUNDS || "4"));
   }
 });
 
