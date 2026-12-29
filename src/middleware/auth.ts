@@ -13,7 +13,7 @@ const auth = async (req: express.Request, res: express.Response, next: express.N
       throw new Error("No token")
     }
 
-    const decoded= jwt.verify(token, jwtString) as DecodedType; //type this//get the date of expiry
+    const decoded= jwt.verify(token, jwtString) as DecodedType;
 
     const user = await User.findOne({ _id: decoded._id, "tokens.token": token });
 
@@ -29,8 +29,6 @@ const auth = async (req: express.Request, res: express.Response, next: express.N
     req.user = user;
     next();
   } catch (error: any) {
-    // if ()
-    console.log(error);
     res.status(StatusCodes.UNAUTHORIZED).send({ error: error.message });
   }
 };

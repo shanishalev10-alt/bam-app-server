@@ -12,21 +12,20 @@ export interface IUser {
   isAdmin?: boolean;
 }
 
-// export interface IRequest {
-//   name: string;
-//   email: string;
-//   password: string;
-//   personalNumber: number;
-//   tokens: { token: string; _id: string }[];
-//   resetToken?: string;
-//   isAdmin?: boolean;
-// }
+export type IRequest = {
+  type: string;
+  owner: Schema.Types.ObjectId;
+  details?: string;
+  date: Date;
+  status: "פתוח" | "סגור";
+  approved?: boolean;
+  refusalReason?: string;
+};
 
 export type UserCombinedModel = Model<IUser, {}, Pick<UserClass, "generateAuthToken">, {}> &
   Pick<typeof UserClass, "findByCredentials">;
 
-// export type RequestCombinedModel = Model<IRequest, {}, Pick<UserClass, "generateAuthToken">, {}> &
-//   Pick<typeof UserClass, "findByCredentials">;
+export type RequestCombinedModel = Model<IRequest, {}, {}, {}>;
 
 export type UserCombinedDocument = HydratedDocument<IUser, Pick<UserClass, "generateAuthToken">, {}, {}>;
 
@@ -42,16 +41,6 @@ export interface UserModelType extends Model<IUser> {
 export interface UserMethods {
   generateAuthToken: () => Promise<any>;
 }
-
-export type IRequest = {
-  type: string;
-  owner: Schema.Types.ObjectId;
-  details: string;
-  date: Date;
-  status: "פתוח" | "סגור";
-  approved?: boolean;
-  refusalReason?: string;
-};
 
 export type RequestModelType = Model<IRequest>;
 

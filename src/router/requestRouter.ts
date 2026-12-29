@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import Request from "../models/request.ts";
 import User from "../models/user.ts";
 import auth from "../middleware/auth.ts";
-import type { AllowedFilters, FiltersAndSort, IUser } from "../types/types.ts";
+import type { AllowedFilters, FiltersAndSort } from "../types/types.ts";
 import isAdmin from "../middleware/isAdmin.ts";
 
 const router: Router = express.Router();
@@ -61,7 +61,7 @@ router.get(
       }
 
       let requests;
-
+console.log(req.query)
       const filters = buildFilters(req.query, ["type", "status", "approved", "endDate", "startDate"]);
 
       if (req.query.limit) {
@@ -76,8 +76,10 @@ router.get(
       if (requests.length === 0) {
         return res.send("No requests yet, or none that fit the parameters. add a request first.");
       }
-      console.log(requests);
-      res.send(requests);
+
+      const numberOfDocs = await Request.countDocuments({ ...filters, owner: req.user!.personalNumber})
+      console.log(numberOfDocs, "num")
+      res.send({requests, docCount:numberOfDocs});
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
     }
@@ -114,7 +116,7 @@ router.get(
       ]);
 
       if (req.query.limit) {
-        requests = await Request.find(filters)
+        requests = await Request.find({...filters})
           .sort(sort)
           .limit(Number(req.query.limit) || 50)
           .skip(Number(req.query.skip) * Number(req.query.limit) || 0);
@@ -125,9 +127,11 @@ router.get(
       if (requests.length === 0) {
         return res.send("No requests yet, or none that fit the parameters. add a request first.");
       }
-      console.log(requests);
+      
+      const numberOfDocs = await Request.countDocuments(filters)
+      console.log(numberOfDocs, "num")
 
-      res.send(requests);
+      res.send({requests, docCount:numberOfDocs});
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
     }

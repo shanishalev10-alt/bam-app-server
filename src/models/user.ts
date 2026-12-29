@@ -29,7 +29,6 @@ export const userSchema = new mongoose.Schema({
   personalNumber: {
     type: Number,
     validate(value: number | string) {
-      //is this type ok?
       if (value.toString().length !== PERSONAL_NUMBER_LENGTH) {
         throw new Error(`Personal number should be a ${PERSONAL_NUMBER_LENGTH} digit number.`);
       }
@@ -57,14 +56,14 @@ export class UserClass {
   async generateAuthToken(this: UserCombinedDocument) {
     const user = this;
     const expirationDate: Date = new Date(new Date().setHours(new Date().getHours() + 15));
-    // const authToken = process.env.JWT_STRING || ""
-    const token: { token: string; _id: string } = jwt.sign(
+    const token = jwt.sign(
       {
         _id: user._id.toString(),
         expirationDate: expirationDate.toISOString()
       },
-      process.env.JWT_STRING
+      process.env.JWT_STRING || ""
     );
+    console.log(typeof token)
 
     if (user.tokens.length >= 5) {
       user.tokens = user.tokens.slice(-4);

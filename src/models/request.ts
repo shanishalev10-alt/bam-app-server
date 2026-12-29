@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { IRequest } from "../types/types.ts";
+import type { IRequest, RequestCombinedModel } from "../types/types.ts";
 
 const requestSchema = new mongoose.Schema<IRequest>({
   type: {
@@ -35,6 +35,6 @@ const requestSchema = new mongoose.Schema<IRequest>({
   }
 });
 
-const Request = mongoose.model("Request", requestSchema);
+const Request = mongoose.model<IRequest, RequestCombinedModel>("Request", requestSchema);
 
 export default Request;
