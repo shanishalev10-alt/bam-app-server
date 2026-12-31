@@ -8,7 +8,7 @@ declare module "cors";
 declare global {
   declare namespace Express {
     export interface Request {
-      user?: IUserDoc //change this to the one that has .save on it
+      user?: IUserDoc
       token?: string;
     }
   }

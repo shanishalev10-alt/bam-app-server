@@ -29,20 +29,7 @@ export type RequestCombinedModel = Model<IRequest, {}, {}, {}>;
 
 export type UserCombinedDocument = HydratedDocument<IUser, Pick<UserClass, "generateAuthToken">, {}, {}>;
 
-export interface OptionalUserProperties extends Omit<UserCombinedDocument, "password" | "tokens"> {}
-
 export interface IUserDoc extends IUser, Document {}
-// export interface IUserModel extends Model<IUserDoc> {}
-
-export interface UserModelType extends Model<IUser> {
-  findByCredentials(email: string, password: string): Promise<any>;
-}
-
-export interface UserMethods {
-  generateAuthToken: () => Promise<any>;
-}
-
-export type RequestModelType = Model<IRequest>;
 
 export interface DecodedType extends JwtPayload {
   token: string;
