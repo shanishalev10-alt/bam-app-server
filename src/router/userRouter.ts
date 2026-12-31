@@ -19,7 +19,6 @@ router.post("", async (req: express.Request, res: express.Response): Promise<any
 
     res.status(StatusCodes.CREATED).send({ user, token, expirationDate });
   } catch (error: any) {
-    console.log(error.message);
     res.status(StatusCodes.BAD_REQUEST).send({ error: error.message });
   }
 });
@@ -34,7 +33,6 @@ router.post(
 
       res.send({ user, token, expirationDate });
     } catch (error: any) {
-      console.log(error.message);
       res.status(StatusCodes.BAD_REQUEST).send({ error: error.message });
     }
   }
@@ -105,7 +103,6 @@ router.patch(
       await user.save();
       res.send(user);
     } catch (error: any) {
-      console.log(error);
       res.status(StatusCodes.UNAUTHORIZED).send({ error: error.message });
     }
   }

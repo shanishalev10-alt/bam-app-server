@@ -38,7 +38,6 @@ router.post("", auth, async (req: express.Request, res: express.Response): Promi
     await request.save();
     return res.status(StatusCodes.CREATED).send(request);
   } catch (error: any) {
-    console.log(error);
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
   }
 });
@@ -61,7 +60,6 @@ router.get(
       }
 
       let requests;
-      console.log(req.query);
       const filters = buildFilters(req.query, ["type", "status", "approved", "endDate", "startDate"]);
 
       if (req.query.limit) {
@@ -78,7 +76,6 @@ router.get(
       }
 
       const numberOfDocs = await Request.countDocuments({ ...filters, owner: req.user!.personalNumber });
-      console.log(numberOfDocs, "num");
       res.send({ requests, docCount: numberOfDocs });
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
@@ -129,7 +126,6 @@ router.get(
       }
 
       const numberOfDocs = await Request.countDocuments(filters);
-      console.log(numberOfDocs, "num");
 
       res.send({ requests, docCount: numberOfDocs });
     } catch (error: any) {
@@ -166,7 +162,6 @@ router.patch(
       if (request.status === "סגור") {
         return res.status(StatusCodes.BAD_REQUEST).send({ error: "Cannot reply to a closed request." });
       }
-      console.log(req.body, "body");
       request.status = "סגור";
       request.approved = req.body.approved;
 
@@ -177,7 +172,6 @@ router.patch(
       await request.save();
       res.send(request);
     } catch (error: any) {
-      console.log(error);
       if (error.name === "CastError") {
         return res.status(StatusCodes.NOT_FOUND).send({ error: "Not a valid id!" });
       }
