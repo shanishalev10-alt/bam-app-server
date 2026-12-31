@@ -14,7 +14,7 @@ export interface IUser {
 
 export type IRequest = {
   type: string;
-  owner: Schema.Types.ObjectId;
+  owner: number;
   details?: string;
   date: Date;
   status: "פתוח" | "סגור";

@@ -61,7 +61,7 @@ router.get(
       }
 
       let requests;
-console.log(req.query)
+      console.log(req.query);
       const filters = buildFilters(req.query, ["type", "status", "approved", "endDate", "startDate"]);
 
       if (req.query.limit) {
@@ -77,9 +77,9 @@ console.log(req.query)
         return res.send("No requests yet, or none that fit the parameters. add a request first.");
       }
 
-      const numberOfDocs = await Request.countDocuments({ ...filters, owner: req.user!.personalNumber})
-      console.log(numberOfDocs, "num")
-      res.send({requests, docCount:numberOfDocs});
+      const numberOfDocs = await Request.countDocuments({ ...filters, owner: req.user!.personalNumber });
+      console.log(numberOfDocs, "num");
+      res.send({ requests, docCount: numberOfDocs });
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
     }
@@ -116,7 +116,7 @@ router.get(
       ]);
 
       if (req.query.limit) {
-        requests = await Request.find({...filters})
+        requests = await Request.find({ ...filters })
           .sort(sort)
           .limit(Number(req.query.limit) || 50)
           .skip(Number(req.query.skip) * Number(req.query.limit) || 0);
@@ -127,11 +127,11 @@ router.get(
       if (requests.length === 0) {
         return res.send("No requests yet, or none that fit the parameters. add a request first.");
       }
-      
-      const numberOfDocs = await Request.countDocuments(filters)
-      console.log(numberOfDocs, "num")
 
-      res.send({requests, docCount:numberOfDocs});
+      const numberOfDocs = await Request.countDocuments(filters);
+      console.log(numberOfDocs, "num");
+
+      res.send({ requests, docCount: numberOfDocs });
     } catch (error: any) {
       res.status(StatusCodes.INTERNAL_SERVER_ERROR).send({ error: error.message });
     }
@@ -168,7 +168,7 @@ router.patch(
       }
       console.log(req.body, "body");
       request.status = "סגור";
-      request.approved = req.body.approved
+      request.approved = req.body.approved;
 
       if (!req.body.approved && req.body.refusalReason) {
         request.refusalReason = req.body.refusalReason;
@@ -203,9 +203,7 @@ router.get(
         throw new Error("request owner invalid");
       }
 
-      request.owner = users[0];
-
-      res.send({ ...request._doc, owner: users[0] });
+      res.send({ request, owner: users[0] });
     } catch (error: any) {
       if (error.name === "CastError") {
         return res.status(StatusCodes.NOT_FOUND).send({ error: "Not a valid id!" });

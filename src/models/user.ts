@@ -63,13 +63,12 @@ export class UserClass {
       },
       process.env.JWT_STRING || ""
     );
-    console.log(typeof token)
 
     if (user.tokens.length >= 5) {
       user.tokens = user.tokens.slice(-4);
     }
 
-    user.tokens = user.tokens.concat({ token });
+    user.tokens = user.tokens.concat({ token } as { token: string; _id: string; });
     await user.save();
     return { token, expirationDate };
   }
